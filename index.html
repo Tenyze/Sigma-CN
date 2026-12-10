@@ -83,15 +83,20 @@
 <div class="block">
 	<div class="center">
 		<h1>Download</h1>
-		<p>Current version: 5.1.0b25pre1 (1.16.5 · Forge)</p>
+		<p id="dlver">Current version: 5.1.0b25pre8 (1.16.5 · Forge)</p>
 		<br>
-		<div class="dl">
-			<a href="https://github.com/Tenyze/Sigma-CN" target="_blank" rel="noopener" style="text-decoration: none;">
+		<a id="dlbtn" href="https://github.com/Tenyze/Sigma-CN/releases/latest/download/Sigma5.zip" target="_blank" rel="noopener" style="text-decoration: none; display: block;">
+			<div class="dl">
 				<div class="inner">
-					<div class="btntitle">Go to GitHub</div>
-					<div class="btndesc">Source, releases and builds</div>
+					<div class="btntitle">Download latest</div>
+					<div class="btndesc" id="dlasset">Latest release on GitHub</div>
 				</div>
-			</a>
+			</div>
+		</a>
+		<div class="dlnote">
+			<a href="https://github.com/Tenyze/Sigma-CN/releases/latest" target="_blank" rel="noopener">All releases</a>
+			<span>·</span>
+			<a href="https://github.com/Tenyze/Sigma-CN" target="_blank" rel="noopener">Source on GitHub</a>
 		</div>
 	</div>
 </div>
@@ -120,6 +125,32 @@ particlesJS("particles-js", {"particles":{"number":{"value":69,"density":{"enabl
 </script>
 <script src="scripts/smooth-scroll.js"></script>
 <script src="scripts/script.js"></script>
+<script>
+(function () {
+	var repo = 'Tenyze/Sigma-CN';
+	var btn = document.getElementById('dlbtn');
+	var assetLabel = document.getElementById('dlasset');
+	var verLabel = document.getElementById('dlver');
+	if (!btn) return;
+	var api = 'https://api.github.com/repos/' + repo + '/releases/latest';
+	fetch(api, { headers: { Accept: 'application/vnd.github+json' } })
+		.then(function (res) { return res.ok ? res.json() : Promise.reject(res.status); })
+		.then(function (rel) {
+			var assets = (rel.assets || []).filter(function (a) { return /\.zip$/i.test(a.name); });
+			// The launcher package is the largest zip in the release.
+			assets.sort(function (a, b) { return b.size - a.size; });
+			var pick = assets[0];
+			if (!pick) return;
+			// Direct GitHub download link, so a click starts the download instead of opening a page.
+			btn.href = pick.browser_download_url;
+			assetLabel.textContent = pick.name + ' · ' + (pick.size / 1048576).toFixed(1) + ' MB';
+			if (verLabel && rel.tag_name) {
+				verLabel.textContent = 'Current version: ' + rel.tag_name.replace(/^v/i, '') + ' (1.16.5 · Forge)';
+			}
+		})
+		.catch(function () { /* The static latest/download link stays in place; no page hop is needed. */ });
+})();
+</script>
 
 </body>
 </html>
